@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5-1 Rotation Trainer</title>
+<style>
+:root{
+  --bg:#f6f4ef; --panel:#ffffff; --ink:#1d2329; --muted:#5d6670; --line:#d9d4ca;
+  --accent:#d9542b; --accent-ink:#ffffff; --ok:#1f9d55; --bad:#d8343f; --ok-line:#0b7a3e;
+  --court:#efb878; --court-line:#ffffff; --free:#cfdfe9; --opp:#e4d2bc; --net:#2a2f36;
+  --zone:rgba(60,40,20,.18); --chip:#efebe3;
+  --S:#d79b00; --OPP:#7c4ddb; --OH:#2b74d6; --MB:#16915a; --L:#d83f7b;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181c; --panel:#1d2329; --ink:#e8eaec; --muted:#9aa4ad; --line:#323b44;
+    --court:#9a6532; --court-line:#f1e6d8; --free:#22303b; --opp:#4a3a2b; --net:#e8eaec;
+    --zone:rgba(255,240,220,.18); --chip:#28313a; --ok-line:#7dffb0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181c; --panel:#1d2329; --ink:#e8eaec; --muted:#9aa4ad; --line:#323b44;
+  --court:#9a6532; --court-line:#f1e6d8; --free:#22303b; --opp:#4a3a2b; --net:#e8eaec;
+  --zone:rgba(255,240,220,.18); --chip:#28313a; --ok-line:#7dffb0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px 6px;max-width:1240px;margin:0 auto}
+h1{font-size:20px;margin:0 0 2px}
+header p{margin:0;color:var(--muted);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 16px;max-width:1240px;margin:0 auto}
+.group{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.group>span.lbl{font-size:12px;color:var(--muted);margin-right:2px}
+button,select{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:13px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.tg{font-size:13px;display:flex;gap:4px;align-items:center;cursor:pointer;user-select:none}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;padding:8px 16px 32px;max-width:1240px;margin:0 auto}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.phases{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.sub{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+#court{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+.status{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;background:var(--chip)}
+.status.ok{border-left:4px solid var(--ok)}
+.status.bad{border-left:4px solid var(--bad)}
+.status.na{border-left:4px solid var(--muted)}
+.status ul{margin:4px 0 0;padding-left:18px}
+.courtbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px -4px 10px;padding:0 4px 8px}
+.panel h2{font-size:18px;margin:0 0 2px}
+.panel h3{font-size:15px;margin:14px 0 4px}
+.panel p{margin:6px 0}
+.panel .muted{color:var(--muted);font-size:13px}
+.rows{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;margin:8px 0}
+.rows b{color:var(--muted);font-weight:600}
+.pill{display:inline-block;padding:0 7px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;margin:1px 2px 1px 0}
+.tip{background:var(--chip);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}
+.tip b{color:var(--accent)}
+ul.moves{margin:4px 0;padding-left:18px}
+.quizopts{display:grid;gap:6px;margin:8px 0}
+.quizopts .btn{text-align:left;white-space:normal;padding:8px 10px}
+.quizopts .btn.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.quizopts .btn.wrong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.grid6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{border:1px solid var(--line);border-radius:8px;padding:4px;font-size:12px;cursor:pointer;background:var(--bg)}
+.mini svg{width:100%;height:auto;display:block}
+.mini .cap{padding:2px 4px}
+details{border-top:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:600}
+.lessonnav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px}
+.score{font-size:13px;color:var(--muted)}
+.player text{font-weight:700;pointer-events:none}
+.player{cursor:grab}
+.player.dragging{cursor:grabbing}
+kbd{background:var(--chip);border-radius:4px;padding:0 4px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>5-1 Rotation Trainer</h1>
+  <p>Drag players, check the overlap rule live, and step through every rotation, serve receive, serving, defense and coverage pattern.</p>
+</header>
+
+<div class="bar">
+  <div class="group"><span class="lbl">Lineup order</span>
+    <button class="btn" data-order="A" title="Setter → OH1 → MB1 → OPP → OH2 → MB2">A: S-OH-MB</button>
+    <button class="btn" data-order="B" title="Setter → MB1 → OH1 → OPP → MB2 → OH2">B: S-MB-OH</button>
+  </div>
+  <div class="group" id="rotBtns"><span class="lbl">Rotation (setter's zone)</span></div>
+  <button class="btn primary" id="rotateBtn" title="Side-out: everyone moves one spot clockwise">Rotate ⟳</button>
+  <div class="group">
+    <label class="tg"><input type="checkbox" id="tgLibero" checked> Libero</label>
+    <label class="tg"><input type="checkbox" id="tgZones" checked> Zones</label>
+    <label class="tg"><input type="checkbox" id="tgArrows" checked> Arrows</label>
+  </div>
+</div>
+
+<main>
+  <section class="card">
+    <div class="phases" id="phaseBtns"></div>
+    <div class="sub" id="subBtns"></div>
+    <svg id="court" viewBox="-0.9 -2.4 10.8 13.3" aria-label="Volleyball half court"></svg>
+    <div class="courtbar">
+      <button class="btn" id="playBtn">▶ Play movement</button>
+      <button class="btn" id="resetBtn">↺ Reset positions</button>
+      <span class="muted" style="font-size:12px;color:var(--muted)">Tip: drag any player.</span>
+    </div>
+    <div class="status na" id="status"></div>
+    <div class="legend">
+      <span><i style="background:var(--S)"></i>Setter</span>
+      <span><i style="background:var(--OPP)"></i>Opposite</span>
+      <span><i style="background:var(--OH)"></i>Outside</span>
+      <span><i style="background:var(--MB)"></i>Middle</span>
+      <span><i style="background:var(--L)"></i>Libero</span>
+      <span>Solid ring = front row · dashed = back row</span>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <div class="tabs" id="tabBtns">
+      <button class="btn" data-tab="explain">Explain</button>
+      <button class="btn" data-tab="learn">Learn</button>
+      <button class="btn" data-tab="follow">Follow a player</button>
+      <button class="btn" data-tab="rules">Rules</button>
+    </div>
+    <div id="panel"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* ============================== DATA ============================== */
+const ORDERS = {
+  A: ['S','OH1','MB1','OPP','OH2','MB2'],   // outside hitter follows setter
+  B: ['S','MB1','OH1','OPP','MB2','OH2']    // middle blocker follows setter
+};
+const PLAY = [1,6,5,4,3,2];                  // order rotations are played in
+const ZONE_C = {1:[7.5,6.6],2:[7.5,1.4],3:[4.5,1.4],4:[1.5,1.4],5:[1.5,6.6],6:[4.5,6.6]};
+const TARGET = [6.0,0.9];
+const SLOT_ZONE = {FL:4,FM:3,FR:2,BL:5,BM:6,BR:1};
+const SLOT_NAME = {FL:'left front (zone 4)',FM:'middle front (zone 3)',FR:'right front (zone 2)',BL:'left back (zone 5)',BM:'middle back (zone 6)',BR:'right back (zone 1)'};
+
+/* Hand-tuned serve-receive formations, keyed by ZONE (the player in that zone).
+   Passers: libero + both outside hitters. Setter, opposite and front-row middle hide. */
+const RECEIVE = {
+  A:{
+    1:{1:[8.5,5.4],2:[6.8,4.8],3:[3.6,0.8],4:[2.6,1.0],5:[1.6,6.0],6:[4.4,6.5]},
+    6:{6:[5.9,1.6],1:[7.2,6.2],2:[7.4,0.8],3:[5.4,0.8],4:[1.8,5.4],5:[4.2,6.4]},
+    5:{5:[3.8,1.5],6:[4.6,6.4],1:[7.2,6.2],2:[7.6,0.8],3:[1.8,5.4],4:[1.2,0.8]},
+    4:{4:[4.6,0.8],5:[1.8,6.0],6:[4.4,6.4],1:[8.4,5.8],2:[7.0,5.2],3:[5.6,0.7]},
+    3:{3:[5.4,0.8],4:[1.8,5.2],5:[4.3,6.4],6:[5.9,1.8],1:[7.2,6.2],2:[7.4,0.9]},
+    2:{2:[7.0,0.8],3:[2.0,5.2],4:[1.0,0.8],5:[1.4,1.8],6:[4.5,6.4],1:[7.2,6.2]}
+  },
+  B:{
+    1:{1:[8.2,1.8],2:[7.6,0.8],3:[1.9,5.4],4:[1.0,0.9],5:[4.4,6.4],6:[7.0,6.2]},
+    6:{6:[4.2,1.7],1:[7.2,6.4],2:[4.6,5.6],3:[3.8,0.9],4:[2.4,0.8],5:[1.8,6.2]},
+    5:{5:[1.0,5.3],6:[4.5,6.4],1:[7.2,6.2],2:[7.6,0.8],3:[5.0,0.8],4:[2.0,4.8]},
+    4:{4:[4.0,0.8],5:[1.8,6.2],6:[7.2,6.4],1:[8.5,1.8],2:[7.8,0.8],3:[4.6,5.4]},
+    3:{3:[4.0,0.8],4:[2.4,0.8],5:[1.6,6.2],6:[5.0,1.6],1:[7.2,6.4],2:[4.6,5.4]},
+    2:{2:[7.2,0.8],3:[5.4,0.8],4:[1.8,5.2],5:[1.4,7.8],6:[4.5,6.4],1:[7.2,6.2]}
+  }
+};
+const RECEIVE_TIP = {
+  A:{
+    1:"The setter (zone 1) has to stay deeper than the right-front player (OH1, zone 2). So OH1 passes short on the right and the setter tucks in beside them at the sideline. OPP and MB1 hide at the net. After contact OPP slides right and OH1 swings left.",
+    6:"The setter (zone 6) only has to stay behind OPP (zone 3), so they stack right behind OPP at the net. That is the shortest release in the whole rotation. OH2 passes from front-left.",
+    5:"The setter (zone 5) hides behind MB2 (zone 4) at the net, and their other overlap partner (OH1, zone 6) is a passer to their right. OH2 drops from front-middle to pass on the left.",
+    4:"This is a front-row setter rotation, so you only have 2 front-row attackers. OH2 (zone 2) has to pass to the right of MB2, and OPP (zone 1) has to stand deeper than OH2, so OPP tucks in behind on the right. OH2 then has a long run to the left.",
+    3:"The setter is already at the net in the middle. OPP (zone 6) stacks just behind them, which is legal because OPP only has to be deeper than the setter. Easy release.",
+    2:"The setter is already at the target. OPP (zone 5) only has to stand deeper than MB1 (zone 4), so OPP hides right behind MB1 at the left net."
+  },
+  B:{
+    1:"MB1 is at the right net (zone 2), so the setter tucks in right behind them, close to the target. OPP (zone 4) hides at the left net and must cross to the right after contact.",
+    6:"The setter (zone 6) stacks behind OPP (zone 3). MB2 is left of OPP at the net. OH1 passes from front-right in the middle of the court.",
+    5:"This is the setter's longest run. The setter (zone 5) must stay deeper than OH2 (zone 4), so OH2 passes short-left and the setter hugs the left sideline. Many teams use only 2 passers here and leave OH2 at the net instead.",
+    4:"Front-row setter rotation (2 front-row attackers). The setter starts at the net, left of OH2. OPP (zone 1, back row) tucks in behind MB2 at the right net.",
+    3:"The setter is at the net with OPP (zone 6) stacked behind. OH2 (zone 2) passes in the middle.",
+    2:"The setter is at the target. OPP (zone 5) must stay deeper than OH1 (zone 4), so OPP hides in the deep left corner. Keep them out of the passers' lanes."
+  }
+};
+
+/* Generic scenes by slot (where each player plays after switching) */
+const BASE = {FL:[1.2,1.0],FM:[4.5,1.0],FR:[7.8,1.0],BL:[1.4,6.8],BM:[4.5,7.6],BR:[7.6,6.8]};
+const OFFENSE = {FL:[0.6,3.6],FM:[4.4,2.8],FR:[8.6,3.6],BL:[2.0,5.6],BM:[4.5,5.4],BR:[8.0,5.4]};
+const FREEBALL = {FL:[1.0,3.4],FM:[4.5,3.4],FR:[8.0,3.4],BL:[1.8,6.0],BM:[4.5,6.4],BR:[7.2,6.0]};
+const DEFENSE = {
+  perimeter:{
+    right:{pos:{FR:[7.9,0.5],FM:[7.1,0.5],FL:[1.6,3.4],BR:[8.4,5.8],BL:[1.2,6.2],BM:[5.8,8.4]},block:['FR','FM'],att:[8.0,-0.9]},
+    middle:{pos:{FM:[4.5,0.5],FL:[1.6,3.0],FR:[7.4,3.0],BL:[1.3,6.2],BR:[7.7,6.2],BM:[4.5,8.4]},block:['FM'],att:[4.5,-0.9]},
+    left:{pos:{FL:[1.1,0.5],FM:[1.9,0.5],FR:[7.4,3.4],BL:[0.6,5.8],BR:[7.8,6.2],BM:[3.2,8.4]},block:['FL','FM'],att:[1.0,-0.9]}
+  },
+  rotational:{
+    right:{pos:{FR:[7.9,0.5],FM:[7.1,0.5],FL:[1.4,4.0],BR:[7.0,3.2],BM:[8.3,7.6],BL:[3.4,7.8]},block:['FR','FM'],att:[8.0,-0.9]},
+    middle:{pos:{FM:[4.5,0.5],FL:[1.6,3.0],FR:[7.4,3.0],BL:[1.3,6.2],BR:[7.7,6.2],BM:[4.5,8.4]},block:['FM'],att:[4.5,-0.9]},
+    left:{pos:{FL:[1.1,0.5],FM:[1.9,0.5],FR:[7.6,4.0],BL:[2.0,3.2],BM:[0.7,7.6],BR:[5.6,7.8]},block:['FL','FM'],att:[1.0,-0.9]}
+  }
+};
+const DEF_TEXT = {
+  perimeter:{
+    right:"Their outside hitter (their left side) attacks at <b>our right side</b>. The right-front player and the MB put up a double block. The off-blocker (OH, left front) drops to the attack line to take sharp angles and tips. Right back digs the line, left back digs cross-court, and middle back stays deep and reads the seam. <b>Strong vs</b> hard-driven and deep balls. <b>Weak vs</b> tips behind the block.",
+    middle:"Their middle attacks. Our MB blocks, often with help from a pin. Both pins drop to the attack line, the corner players dig the angles, and middle back stays deep.",
+    left:"Their opposite / right-side hitter attacks at <b>our left side</b>. The OH and the MB double block. The right-front player drops off for the sharp cross. Left back digs the line, right back digs cross-court, and middle back stays deep behind the block."
+  },
+  rotational:{
+    right:"Same double block on <b>our right side</b>, but the back row <b>rotates</b> toward the line. Right back moves up behind the block for tips, middle back rotates to the deep line, left back slides to deep middle/cross, and the off-blocker covers the sharp cross. <b>Strong vs</b> tips and rolls. <b>Weak vs</b> deep cross-court shots.",
+    middle:"Against a middle attack, rotational defense looks the same as perimeter: MB blocks, pins drop to the attack line, middle back stays deep.",
+    left:"Mirror image. Left back rotates up behind the OH/MB block for tips, middle back rotates to the deep line on the left, and right back slides to deep middle. The right-front player covers the sharp cross."
+  }
+};
+
+/* ============================== STATE ============================== */
+const st = {order:'A', sz:1, phase:'receive', defSys:'perimeter', attack:'right', cover:'left',
+  libero:true, zones:true, arrows:true, lSpot:'BL', tab:'explain', lesson:0, followRole:'S', learnMode:'lessons',
+  challenge:null};
+let cur = {};          // role -> [x,y] currently drawn
+let scene = null;      // computed scene for state
+let anim = null;
+
+const isFront = z => z>=2 && z<=4;
+const typeOf = r => r.replace(/\d/,'');
+function zoneMap(order=st.order, sz=st.sz){ const m={}; ORDERS[order].forEach((r,i)=>m[r]=((sz-1+i)%6)+1); return m; }
+function roleAt(order=st.order, sz=st.sz){ const m={}, zm=zoneMap(order,sz); for(const r in zm) m[zm[r]]=r; return m; }
+function nextRot(sz){ return PLAY[(PLAY.indexOf(sz)+1)%6]; }
+function isLibero(role, zone, phase=st.phase){
+  return st.libero && typeOf(role)==='MB' && !isFront(zone) && !(phase==='serving' && zone===1);
+}
+function lab(role, zone, phase){ return isLibero(role,zone,phase) ? 'L' : role; }
+function colorOf(role, zone, phase){ return isLibero(role,zone,phase) ? 'var(--L)' : `var(--${typeOf(role)})`; }
+function pill(role, zone, phase){ return `<span class="pill" style="background:${colorOf(role,zone,phase)}">${lab(role,zone,phase)}</span>`; }
+function slotOf(role, zone){
+  const t=typeOf(role);
+  if(isFront(zone)) return t==='OH'?'FL':t==='MB'?'FM':'FR';
+  if(t==='S'||t==='OPP') return 'BR';
+  if(t==='OH') return st.lSpot==='BL'?'BM':'BL';
+  return st.lSpot;
+}
+
+/* ===================== OVERLAP RULE ENGINE ===================== */
+const FB_PAIRS = [[4,5],[3,6],[2,1]];          // front zone, back zone
+const LR_PAIRS = [[4,3],[3,2],[5,6],[6,1]];    // left zone, right zone
+/* P: zone -> [x,y]. Returns violations. Server (zone 1) exempt when excl1. */
+function checkOverlap(P, excl1=false, namer=z=>`zone ${z}`){
+  const v=[];
+  for(const [f,b] of FB_PAIRS){
+    if(excl1 && b===1) continue;
+    if(!(P[f][1] < P[b][1])) v.push({a:f,b,kind:'fb',msg:`${namer(f)} must be closer to the net than ${namer(b)}`});
+  }
+  for(const [l,r] of LR_PAIRS){
+    if(excl1 && (l===1||r===1)) continue;
+    if(!(P[l][0] < P[r][0])) v.push({a:l,b:r,kind:'lr',msg:`${namer(l)} must be further left than ${namer(r)}`});
+  }
+  return v;
+}
+
+/* Serving formation generator: everyone leans toward their switch spot,
+   but stays in legal order (isotonic regression with a minimum gap). */
+function isotonic(v, g){
+  const u=v.map((x,i)=>x-i*g), blocks=[];
+  for(const x of u){
+    blocks.push({s:x,n:1});
+    while(blocks.length>1){ const b=blocks[blocks.length-1], a=blocks[blocks.length-2];
+      if(a.s/a.n > b.s/b.n){ a.s+=b.s; a.n+=b.n; blocks.pop(); } else break; }
+  }
+  const out=[]; for(const b of blocks) for(let k=0;k<b.n;k++) out.push(b.s/b.n);
+  return out.map((x,i)=>Math.min(8.6,Math.max(0.4,x+i*g)));
+}
+function servingFormation(order=st.order, sz=st.sz){
+  const zr=roleAt(order,sz), P={};
+  const fz=[4,3,2], fx=isotonic(fz.map(z=>BASE[slotOf(zr[z],z)][0]),0.9);
+  fz.forEach((z,i)=>P[z]=[fx[i],1.3]);
+  const bz=[5,6], bx=isotonic(bz.map(z=>BASE[slotOf(zr[z],z)][0]),0.9);
+  bz.forEach((z,i)=>P[z]=[bx[i],6.4]);
+  P[1]=[7.6,9.8];
+  return P;
+}
+
+/* ============================== SCENES ============================== */
+function byRole(Pz, order=st.order, sz=st.sz){ const zr=roleAt(order,sz), o={}; for(const z in Pz) o[zr[z]]=Pz[z].slice(); return o; }
+function bySlot(table, order=st.order, sz=st.sz, setterTarget=false){
+  const zm=zoneMap(order,sz), o={};
+  for(const r in zm){ o[r]=table[slotOf(r,zm[r])].slice(); }
+  if(setterTarget) o.S=TARGET.slice();
+  return o;
+}
+function coverage(side, order=st.order, sz=st.sz){
+  const zm=zoneMap(order,sz), o={}, oppFront=isFront(zm.OPP);
+  let hitter, ball;
+  if(side==='left'){
+    const spots={FL:[1.0,0.7],FM:[2.6,1.8],BL:[1.1,3.0],BM:[3.0,3.6]};
+    for(const r in zm){ const s=slotOf(r,zm[r]); o[r]=(spots[s]||[0,0]).slice(); }
+    o.S=[5.8,1.4]; o.OPP=oppFront?[6.0,3.4]:[5.6,4.8];
+    hitter=Object.keys(zm).find(r=>slotOf(r,zm[r])==='FL'); ball=[1.0,0.1];
+  } else {
+    if(oppFront){
+      const spots={FM:[6.8,2.6],BM:[8.0,3.4],BL:[4.6,4.6],FL:[3.2,3.0]};
+      for(const r in zm){ const s=slotOf(r,zm[r]); o[r]=(spots[s]||[0,0]).slice(); }
+      o.OPP=[8.0,0.7]; o.S=[6.4,1.6]; ball=[8.0,0.1];
+    } else {
+      const spots={FM:[6.0,2.6],FL:[3.6,2.8],BM:[5.8,4.8],BL:[4.0,5.2]};
+      for(const r in zm){ const s=slotOf(r,zm[r]); o[r]=(spots[s]||[0,0]).slice(); }
+      o.OPP=[7.6,3.6]; o.S=TARGET.slice(); ball=[7.6,2.9];
+    }
+    hitter='OPP';
+  }
+  return {pos:o, hitter, ball};
+}
+function computeScene(){
+  const o=st.order, sz=st.sz, zm=zoneMap(), zr=roleAt();
+  const sc={pos:{}, next:null, prev:null, overlap:false, excl1:false, extras:{}};
+  switch(st.phase){
+    case 'lineup':{
+      const P={}; for(const z in ZONE_C) P[z]=ZONE_C[z];
+      sc.pos=byRole(P); sc.overlap=true;
+      const nz=nextRot(sz), nzm=zoneMap(o,nz), N={};
+      for(const r in nzm) N[r]=ZONE_C[nzm[r]].slice();
+      sc.next=N; sc.nextLabel='next rotation';
+      break; }
+    case 'receive':
+      sc.pos=byRole(RECEIVE[o][sz]); sc.overlap=true;
+      sc.next=bySlot(OFFENSE,o,sz,true); sc.nextLabel='attack positions after the pass';
+      sc.extras.target=true; break;
+    case 'serving':
+      sc.pos=byRole(servingFormation()); sc.overlap=true; sc.excl1=true;
+      sc.next=bySlot(BASE); sc.nextLabel='base defense'; sc.extras.server=zr[1]; break;
+    case 'base':
+      sc.pos=bySlot(BASE); break;
+    case 'defense':{
+      const d=DEFENSE[st.defSys][st.attack];
+      const pos={}; for(const r in zm){ pos[r]=d.pos[slotOf(r,zm[r])].slice(); }
+      sc.pos=pos; sc.prev=bySlot(BASE);
+      sc.extras.att=d.att; sc.extras.block=Object.keys(zm).filter(r=>d.block.includes(slotOf(r,zm[r])));
+      break; }
+    case 'freeball':
+      sc.pos=bySlot(FREEBALL,o,sz,true); sc.prev=bySlot(BASE); sc.extras.target=true; break;
+    case 'coverage':{
+      const c=coverage(st.cover); sc.pos=c.pos; sc.extras.hitter=c.hitter; sc.extras.ball=c.ball; break; }
+  }
+  return sc;
+}
+
+/* ============================== SVG ============================== */
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('court');
+function el(tag, attrs={}, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function courtBase(showZones){
+  let s=`<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker>
+  <marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--bad)"/></marker></defs>
+  <rect x="-0.9" y="-2.4" width="10.8" height="13.3" fill="var(--free)"/>
+  <rect x="0" y="-2.4" width="9" height="2.4" fill="var(--opp)"/>
+  <text x="4.5" y="-1.7" text-anchor="middle" font-size="0.32" fill="var(--muted)">OPPONENT</text>
+  <rect x="0" y="0" width="9" height="9" fill="var(--court)" stroke="var(--court-line)" stroke-width="0.06"/>
+  <line x1="0" y1="3" x2="9" y2="3" stroke="var(--court-line)" stroke-width="0.06"/>
+  <text x="9.1" y="3.12" font-size="0.24" fill="var(--muted)">3 m</text>`;
+  if(showZones){
+    s+=`<line x1="3" y1="0" x2="3" y2="9" stroke="var(--zone)" stroke-width="0.04" stroke-dasharray=".2 .15"/>
+        <line x1="6" y1="0" x2="6" y2="9" stroke="var(--zone)" stroke-width="0.04" stroke-dasharray=".2 .15"/>`;
+    for(const z in ZONE_C){ const [x,y]=ZONE_C[z]; s+=`<text x="${x}" y="${isFront(+z)?y+0.95:y+1.9}" text-anchor="middle" font-size="0.9" font-weight="800" fill="var(--zone)">${z}</text>`; }
+  }
+  s+=`<line x1="-0.5" y1="0" x2="9.5" y2="0" stroke="var(--net)" stroke-width="0.12"/>
+  <line x1="0" y1="-0.5" x2="0" y2="0.5" stroke="#d8343f" stroke-width="0.08"/><line x1="9" y1="-0.5" x2="9" y2="0.5" stroke="#d8343f" stroke-width="0.08"/>
+  <text x="-0.5" y="-0.18" font-size="0.26" fill="var(--muted)">NET</text>
+  <text x="4.5" y="9.5" text-anchor="middle" font-size="0.26" fill="var(--muted)">endline · service zone</text>`;
+  return s;
+}
+let layers={};
+function initSvg(){
+  svg.innerHTML='';
+  layers.base=el('g',{},svg); layers.extra=el('g',{},svg); layers.lines=el('g',{},svg);
+  layers.arrows=el('g',{},svg); layers.players=el('g',{},svg);
+  layers.pl={};
+  for(const r of ['S','OH1','MB1','OPP','OH2','MB2']){
+    const g=el('g',{class:'player','data-r':r},layers.players);
+    el('circle',{r:0.62,fill:'transparent',class:'hit'},g);
+    el('circle',{r:0.4,class:'dot','stroke-width':0.07},g);
+    el('circle',{r:0.5,fill:'none',class:'ring','stroke-width':0.05},g);
+    const t=el('text',{'text-anchor':'middle',y:0.12,'font-size':0.3,fill:'#fff'},g);
+    layers.pl[r]={g,t,dot:g.querySelector('.dot'),ring:g.querySelector('.ring')};
+    attachDrag(g,r);
+  }
+}
+function drawStatic(){
+  layers.base.innerHTML=courtBase(st.zones);
+  const ex=layers.extra; ex.innerHTML='';
+  if(scene.extras.target){
+    el('circle',{cx:TARGET[0],cy:TARGET[1],r:0.3,fill:'none',stroke:'var(--S)','stroke-width':0.06,'stroke-dasharray':'.1 .08'},ex);
+    const t=el('text',{x:TARGET[0],y:TARGET[1]-0.42,'text-anchor':'middle','font-size':0.24,fill:'var(--ink)'},ex); t.textContent='target';
+  }
+  if(scene.extras.att){
+    const [ax,ay]=scene.extras.att;
+    el('circle',{cx:ax,cy:ay,r:0.4,fill:'var(--bad)'},ex);
+    const t=el('text',{x:ax,y:ay+0.11,'text-anchor':'middle','font-size':0.28,fill:'#fff','font-weight':700},ex); t.textContent='ATT';
+    const lanes = ax>6 ? [[8.6,8.6,'line'],[0.6,7.0,'cross'],[4.5,2.0,'tip']] : ax<3 ? [[0.4,8.6,'line'],[8.4,7.0,'cross'],[4.5,2.0,'tip']] : [[4.5,8.6,'deep'],[1.0,5.5,'angle'],[8.0,5.5,'angle']];
+    for(const [x,y,n] of lanes){
+      el('line',{x1:ax,y1:ay,x2:x,y2:y,stroke:'var(--bad)','stroke-width':0.04,'stroke-dasharray':'.15 .12',opacity:0.6,'marker-end':'url(#arrR)'},ex);
+      const tt=el('text',{x:x+(x>4.5?-0.2:0.2),y:y+0.35,'text-anchor':x>4.5?'end':'start','font-size':0.24,fill:'var(--bad)'},ex); tt.textContent=n;
+    }
+  }
+  if(scene.extras.ball){ const [bx,by]=scene.extras.ball; el('circle',{cx:bx,cy:by,r:0.2,fill:'#ffe066',stroke:'#333','stroke-width':0.04},ex); }
+  if(scene.extras.server){ const t=el('text',{x:7.6,y:10.55,'text-anchor':'middle','font-size':0.26,fill:'var(--ink)'},ex); t.textContent='server (exempt from overlap)'; }
+}
+function drawDynamic(){
+  const zm=zoneMap();
+  // players
+  for(const r in layers.pl){
+    const p=layers.pl[r], [x,y]=cur[r]||[0,0], z=zm[r];
+    p.g.setAttribute('transform',`translate(${x},${y})`);
+    p.t.textContent=lab(r,z);
+    p.t.setAttribute('font-size', lab(r,z).length>2?0.25:0.3);
+    p.dot.setAttribute('fill',colorOf(r,z));
+    p.dot.setAttribute('stroke','#fff');
+    const blk = scene.extras.block && scene.extras.block.includes(r);
+    const hl = st.tab==='follow' && followMatch(r);
+    p.ring.setAttribute('stroke', blk?'var(--bad)':hl?'var(--accent)':'var(--ink)');
+    p.ring.setAttribute('stroke-width', blk||hl?0.11:0.05);
+    p.ring.setAttribute('stroke-dasharray', isFront(z)?'':'.12 .09');
+    p.ring.setAttribute('r', blk||hl?0.56:0.5);
+  }
+  // arrows
+  const A=layers.arrows; A.innerHTML='';
+  if(st.arrows){
+    const draw=(from,to,dash,op)=>{ for(const r in to){ const a=from[r], b=to[r]; if(!a||!b) continue;
+      const dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy); if(d<0.5) continue;
+      const k=0.5/d; el('line',{x1:a[0]+dx*k,y1:a[1]+dy*k,x2:b[0]-dx*k,y2:b[1]-dy*k,stroke:'var(--ink)','stroke-width':0.05,'stroke-dasharray':dash,opacity:op,'marker-end':'url(#arr)'},A); } };
+    if(scene.next && !anim) draw(cur,scene.next,'',0.55);
+    if(scene.prev && !anim){
+      for(const r in scene.prev){ const [x,y]=scene.prev[r]; el('circle',{cx:x,cy:y,r:0.32,fill:'none',stroke:'var(--muted)','stroke-width':0.04,'stroke-dasharray':'.08 .06'},A); }
+      draw(scene.prev,cur,'.15 .1',0.45);
+    }
+  }
+  // overlap lines
+  const L=layers.lines; L.innerHTML='';
+  const st_=document.getElementById('status');
+  if(scene.overlap){
+    const P={}, zr=roleAt(); for(const r in zm) P[zm[r]]=cur[r];
+    const v=checkOverlap(P, scene.excl1, z=>`${lab(zr[z],z)} (zone ${z})`);
+    const bad=new Set(v.map(x=>x.a+'-'+x.b));
+    for(const [a,b] of [...FB_PAIRS,...LR_PAIRS]){
+      if(scene.excl1 && (a===1||b===1)) continue;
+      const isBad=bad.has(a+'-'+b);
+      el('line',{x1:P[a][0],y1:P[a][1],x2:P[b][0],y2:P[b][1],stroke:isBad?'var(--bad)':'var(--ok-line)','stroke-width':isBad?0.1:0.06,opacity:isBad?1:0.9,'stroke-dasharray':isBad?'':'.16 .1'},L);
+    }
+    if(v.length){ st_.className='status bad'; st_.innerHTML=`<b>✗ ${v.length} overlap${v.length>1?'s':''}, so this is an illegal position at the serve:</b><ul>${v.map(x=>`<li>${x.msg}</li>`).join('')}</ul>`; }
+    else { st_.className='status ok'; st_.innerHTML=`<b>✓ Legal.</b> Every player is in the right order relative to their neighbours${scene.excl1?' (the server is exempt)':''}. Green lines show the pairs the referee checks.`; }
+    if(st.challenge && !anim) checkChallenge(v.length===0);
+  } else {
+    st_.className='status na';
+    st_.innerHTML='<b>Overlap rule doesn’t apply here.</b> It is only checked at the moment of the serve. After contact, players can go anywhere (back-row attack and block rules still apply).';
+  }
+}
+function render(animate=true){
+  scene=computeScene();
+  drawStatic();
+  const target={}; for(const r in scene.pos) target[r]=scene.pos[r].slice();
+  if(st.challenge && st.challenge.active && st.phase==='receive'){ for(const r in st.challenge.pos) target[r]=st.challenge.pos[r].slice(); }
+  if(animate && Object.keys(cur).length) tween(target); else { cur=target; drawDynamic(); }
+  renderControls(); renderPanel();
+}
+function tween(target, ms=550, done){
+  const from={}; for(const r in cur) from[r]=cur[r].slice();
+  const t0=performance.now(); if(anim) cancelAnimationFrame(anim.id);
+  anim={id:0};
+  const step=t=>{ let k=Math.min(1,(t-t0)/ms); const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    for(const r in target){ const a=from[r]||target[r], b=target[r]; cur[r]=[a[0]+(b[0]-a[0])*e, a[1]+(b[1]-a[1])*e]; }
+    if(k<1){ anim.id=requestAnimationFrame(step); drawDynamic(); } else { anim=null; drawDynamic(); done&&done(); } };
+  anim.id=requestAnimationFrame(step);
+}
+
+/* drag & drop */
+function svgPoint(evt){ const pt=svg.createSVGPoint(); pt.x=evt.clientX; pt.y=evt.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function attachDrag(g, r){
+  let off=null;
+  g.addEventListener('pointerdown',e=>{ if(anim) return; e.preventDefault(); g.setPointerCapture(e.pointerId); const p=svgPoint(e); off=[cur[r][0]-p.x,cur[r][1]-p.y]; g.classList.add('dragging'); });
+  g.addEventListener('pointermove',e=>{ if(!off) return; const p=svgPoint(e);
+    cur[r]=[Math.max(-0.6,Math.min(9.6,p.x+off[0])), Math.max(0.15,Math.min(10.4,p.y+off[1]))];
+    if(st.challenge && st.challenge.active) st.challenge.pos[r]=cur[r].slice();
+    drawDynamic(); });
+  const end=()=>{ off=null; g.classList.remove('dragging'); };
+  g.addEventListener('pointerup',end); g.addEventListener('pointercancel',end);
+}
+
+/* ============================== CONTROLS ============================== */
+const PHASES=[['lineup','Lineup'],['receive','Serve receive'],['serving','Serving'],['base','Base'],['defense','Defense'],['freeball','Free ball'],['coverage','Coverage']];
+function renderControls(){
+  document.querySelectorAll('[data-order]').forEach(b=>b.classList.toggle('on',b.dataset.order===st.order));
+  const rb=document.getElementById('rotBtns');
+  if(!rb.querySelector('[data-sz]')) PLAY.forEach(z=>{ const b=document.createElement('button'); b.className='btn'; b.dataset.sz=z; b.textContent='S'+z; b.title=`Setter in zone ${z}`; b.onclick=()=>{ st.sz=z; clearChallenge(); render(); }; rb.appendChild(b); });
+  rb.querySelectorAll('[data-sz]').forEach(b=>b.classList.toggle('on',+b.dataset.sz===st.sz));
+  const pb=document.getElementById('phaseBtns');
+  pb.innerHTML=PHASES.map(([k,n])=>`<button class="btn ${st.phase===k?'on':''}" data-ph="${k}">${n}</button>`).join('');
+  pb.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{ st.phase=b.dataset.ph; clearChallenge(); render(); });
+  const sb=document.getElementById('subBtns'); let h='';
+  if(st.phase==='defense'){
+    h+=['perimeter','rotational'].map(k=>`<button class="btn ${st.defSys===k?'on':''}" data-def="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+    h+='<span style="width:8px"></span>'+[['left','Attack at our left'],['middle','Middle'],['right','Attack at our right']].map(([k,n])=>`<button class="btn ${st.attack===k?'on':''}" data-att="${k}">${n}</button>`).join('');
+  }
+  if(st.phase==='coverage') h+=[['left','Our OH hits (left)'],['right','Our OPP hits (right)']].map(([k,n])=>`<button class="btn ${st.cover===k?'on':''}" data-cov="${k}">${n}</button>`).join('');
+  if(['base','defense','freeball','coverage'].includes(st.phase)) h+=`<button class="btn" id="lspot" title="Swap libero and back-row OH between zones 5 and 6">Libero plays ${st.lSpot==='BL'?'zone 5':'zone 6'} ⇄</button>`;
+  sb.innerHTML=h; sb.style.display=h?'flex':'none';
+  sb.querySelectorAll('[data-def]').forEach(b=>b.onclick=()=>{st.defSys=b.dataset.def;render();});
+  sb.querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>{st.attack=b.dataset.att;render();});
+  sb.querySelectorAll('[data-cov]').forEach(b=>b.onclick=()=>{st.cover=b.dataset.cov;render();});
+  const ls=document.getElementById('lspot'); if(ls) ls.onclick=()=>{st.lSpot=st.lSpot==='BL'?'BM':'BL';render();};
+  document.getElementById('playBtn').disabled=!(scene.next||scene.prev);
+  document.getElementById('playBtn').style.opacity=(scene.next||scene.prev)?1:.45;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
+}
+document.querySelectorAll('[data-order]').forEach(b=>b.onclick=()=>{ st.order=b.dataset.order; clearChallenge(); render(); });
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ st.tab=b.dataset.tab; renderControls(); renderPanel(); drawDynamic(); });
+document.getElementById('rotateBtn').onclick=()=>{ st.sz=nextRot(st.sz); clearChallenge(); render(); };
+document.getElementById('tgLibero').onchange=e=>{ st.libero=e.target.checked; render(false); };
+document.getElementById('tgZones').onchange=e=>{ st.zones=e.target.checked; drawStatic(); };
+document.getElementById('tgArrows').onchange=e=>{ st.arrows=e.target.checked; drawDynamic(); };
+document.getElementById('resetBtn').onclick=()=>{ if(st.challenge){ st.challenge.pos=JSON.parse(JSON.stringify(st.challenge.start)); } render(); };
+document.getElementById('playBtn').onclick=()=>{
+  if(anim) return;
+  const home={}; for(const r in scene.pos) home[r]=scene.pos[r].slice();
+  if(scene.next){ tween(scene.next,1100,()=>setTimeout(()=>tween(home,700),900)); }
+  else if(scene.prev){ cur=JSON.parse(JSON.stringify(scene.prev)); drawDynamic(); setTimeout(()=>tween(home,1100),250); }
+};
+
+/* ============================== PANEL: EXPLAIN ============================== */
+function moveList(fromPhase){
+  const zm=zoneMap(), out=[];
+  for(const r of ORDERS[st.order]){ const z=zm[r], s=slotOf(r,z);
+    if(r==='S' && fromPhase==='receive'){ out.push(`${pill(r,z)} releases to the target (between zones 2 and 3) to set`); continue; }
+    if(SLOT_ZONE[s]!==z) out.push(`${pill(r,z,fromPhase)} switches from zone ${z} to ${SLOT_NAME[s]}`); }
+  return out.length?`<ul class="moves">${out.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="muted">Nobody needs to switch.</p>';
+}
+function explainHTML(){
+  const zm=zoneMap(), zr=roleAt(), sz=st.sz, sF=isFront(sz), ph=st.phase;
+  const row=zs=>zs.map(z=>pill(zr[z],z)).join(' ');
+  let h=`<h2>Rotation S${sz} <span class="muted">· order ${st.order}</span></h2>
+  <p class="muted">Setter in zone ${sz}: <b>${sF?'front-row':'back-row'} setter</b>, so <b>${sF?2:3} front-row attackers</b>. Next rotation: S${nextRot(sz)}.</p>
+  <div class="rows"><b>Front row</b><span>${row([4,3,2])} <span class="muted">(zones 4 · 3 · 2)</span></span><b>Back row</b><span>${row([5,6,1])} <span class="muted">(zones 5 · 6 · 1)</span></span></div>`;
+  const attackers=[]; for(const z of [4,3,2]) if(zr[z]!=='S') attackers.push(pill(zr[z],z));
+  const backAtt=[]; for(const z of [5,6,1]){ const r=zr[z]; if(typeOf(r)==='OH'||r==='OPP') backAtt.push(pill(r,z)); }
+  switch(ph){
+    case 'lineup':
+      h+=`<h3>The rotation on paper</h3><p>This is the order the scorer checks. At the moment of the serve, each player only has to stay in the right order compared to their neighbours (the green lines). They don't have to stand in the middle of their zone.</p>
+      <p>When your team wins a rally on the other team's serve (a <b>side-out</b>), everyone moves one spot <b>clockwise</b> (2→1, 1→6, 6→5, 5→4, 4→3, 3→2). The player moving into zone 1 serves. The arrows show that move. Press <kbd>Rotate ⟳</kbd> to watch it.</p>
+      <div class="tip"><b>Why opposites?</b> In a 5-1 the setter and the opposite are always 3 zones apart, and so are the two OHs and the two MBs. That way there are always exactly one setter-or-opposite, one OH and one MB in each row.</div>`;
+      break;
+    case 'receive':{
+      const pass=[], hide=[]; for(const z of [4,3,2,5,6,1]){ const r=zr[z], t=typeOf(r); ((t==='OH'||(t==='MB'&&!isFront(z)))?pass:hide).push(pill(r,z)); }
+      h+=`<h3>Serve receive</h3><div class="rows"><b>Passers</b><span>${pass.join(' ')}</span><b>Hiding</b><span>${hide.join(' ')}</span><b>Attack options</b><span>${attackers.join(' ')} front row${backAtt.length?` · ${backAtt.join(' ')} back-row attack`:''}</span></div>
+      <div class="tip"><b>Key:</b> ${RECEIVE_TIP[st.order][sz]}</div>
+      <h3>After the serve is contacted</h3>${moveList('receive')}
+      <p class="muted">The arrows point to attack approach spots. Press ▶ to play the release. Drag players to try other legal spots; the checker updates live.</p>`;
+      break; }
+    case 'serving':{
+      const sr=zr[1];
+      h+=`<h3>Serving</h3><p>${pill(sr,1,'serving')} serves from behind the endline. The <b>server is exempt</b> from the overlap rule, but the other five still have to be in order. They stand as close to their defensive spot as the rule allows, so they can switch as soon as the ball is served.</p>
+      <h3>Switches at contact</h3>${moveList('serving')}`;
+      if(typeOf(sr)==='MB' && st.libero) h+=`<div class="tip"><b>Libero note:</b> under FIVB rules the libero can't serve, so the MB serves and the libero comes back in after the rally. USAV, NCAA and NFHS let the libero serve in one rotation.</div>`;
+      break; }
+    case 'base':
+      h+=`<h3>Base defense (specialized spots)</h3><p>After switching, everybody plays the same spot in every rotation. That is the whole point of switching.</p>
+      <ul class="moves"><li><b>Front:</b> OH on the left, MB in the middle, setter or OPP on the right (the setter is closest to the target).</li>
+      <li><b>Back:</b> setter or OPP right back (a short run to the target), back-row OH middle back (the pipe attack), libero left back. Some teams swap the libero and the OH.</li></ul>
+      <p class="muted">The front row waits at the net and reads the opponent's setter. The back row starts around 6–7 m.</p>`;
+      break;
+    case 'defense':
+      h+=`<h3>${st.defSys[0].toUpperCase()+st.defSys.slice(1)} defense</h3><p>${DEF_TEXT[st.defSys][st.attack]}</p>
+      <p class="muted">Red rings show the blockers. Dotted circles show base and the dashed arrows show the move from base. Press ▶ to animate it.</p>`;
+      if(sF) h+=`<div class="tip"><b>S${sz}:</b> the setter is front row here, so they block on the right and still have to get to the ball on the second contact. The right back (OPP) covers the line.</div>`;
+      else h+=`<div class="tip"><b>S${sz}:</b> the setter is back row and digs at right back. If the setter digs the first ball, someone else (usually the libero or the OPP) takes the second contact.</div>`;
+      break;
+    case 'freeball':
+      h+=`<h3>Free ball</h3><p>The other team sends over an easy ball. Call <b>"Free!"</b>. Front-row hitters drop to the attack line so they can approach, the setter releases to the target, and the back row spreads out to pass it like a serve.</p>`;
+      break;
+    case 'coverage':{
+      const zm2=zoneMap(); const oppB=!isFront(zm2.OPP);
+      h+=`<h3>Attack coverage</h3><p>When our hitter swings, the others form a <b>cup</b> around them to play balls that come back off the block. There is a close ring near the hitter (about 1–2 m away, low) and a second ring deeper.</p>`;
+      if(st.cover==='right' && oppB) h+=`<div class="tip"><b>S${sz}:</b> the setter is front row, so the OPP attacks from the <b>back row</b>. They must take off from behind the 3 m line.</div>`;
+      break; }
+  }
+  return h;
+}
+
+/* ============================== PANEL: LEARN ============================== */
+const LESSONS=[
+  {t:'1 · Zones refresher', set:{phase:'lineup',sz:1,zones:true},
+   h:`<p>Zones are numbered <b>counter-clockwise starting at right back</b>: 1 right back, 2 right front, 3 middle front, 4 left front, 5 left back, 6 middle back. The server always comes from zone 1.</p><p>The front zones end at the 3 m (attack) line. Look at the big faint numbers on the court.</p>`},
+  {t:'2 · The 5-1 lineup', set:{phase:'lineup',sz:1},
+   h:`<p>"5-1" means 5 hitters and 1 setter, who sets in all six rotations. The roles are placed so that partners are always <b>opposite</b> each other (3 zones apart):</p><ul class="moves"><li>Setter ↔ Opposite (OPP)</li><li>OH1 ↔ OH2</li><li>MB1 ↔ MB2 (the back-row MB is replaced by the libero)</li></ul><p>Use the <b>Lineup order</b> toggle at the top to switch between the two common orders: A has an OH right after the setter, B has an MB right after the setter.</p>`},
+  {t:'3 · Rotating', set:{phase:'lineup',sz:1},
+   h:`<p>Rotations here are named by the <b>setter's zone</b> (S1 means the setter is in zone 1). Because you rotate clockwise, the setter goes 1 → 6 → 5 → 4 → 3 → 2, and that is the order of the buttons.</p><p>Press <kbd>Rotate ⟳</kbd> a few times and follow the setter. Some coaches call these "rotation 1 to 6" in playing order instead, so S6 would be "rotation 2". Always check which system your team uses.</p>`},
+  {t:'4 · Front-row vs back-row setter', set:{phase:'lineup',sz:4},
+   h:`<p>When the setter is in the <b>back row</b> (S1, S6, S5) you have <b>3 front-row attackers</b>.</p><p>When the setter is in the <b>front row</b> (S4, S3, S2) you only have <b>2</b>, so the back-row attack (the OPP from zone 1, the OH pipe from zone 6) matters a lot. A front-row setter can also dump the ball over on the second contact.</p><p>A back-row setter may not attack a ball that is completely above the net or block.</p>`},
+  {t:'5 · The overlap rule', set:{phase:'receive',sz:1},
+   h:`<p>At the <b>moment of the serve</b>, each player is only compared with their <b>adjacent</b> neighbours:</p><ul class="moves"><li><b>Front/back:</b> 4 closer to the net than 5, 3 than 6, 2 than 1.</li><li><b>Side to side:</b> 4 left of 3, 3 left of 2; 5 left of 6, 6 left of 1.</li><li>Diagonals (for example 4 and 6) don't matter. The server is exempt.</li></ul><p><b>Try it:</b> drag the setter in front of OH1 and watch the red line. Once the ball is served, everyone can move anywhere.</p>`},
+  {t:'6 · Serve receive: hide and release', set:{phase:'receive',sz:6},
+   h:`<p>In a 5-1 receive, three players pass (the libero and both OHs). The setter, the OPP and the front MB <b>hide</b>: they stand where they're out of the way but still legal.</p><p>The setter tries to start as close to the target as possible. Usually that means stacking right behind or beside an overlap partner. Step through S1 → S2 and read the "Key" box for each rotation. Then press ▶ to watch the release.</p>`},
+  {t:'7 · Serving and switching', set:{phase:'serving',sz:4},
+   h:`<p>When you serve, nobody needs to pass, so players stand near their <b>defensive</b> spot. They still have to be in legal order, so players who need to switch stand right next to each other and cross as soon as the server contacts the ball.</p><p>Go through each rotation and look at who stacks with whom.</p>`},
+  {t:'8 · Base and defense', set:{phase:'defense',sz:1,defSys:'perimeter',attack:'right'},
+   h:`<p>After switching, everybody plays the same spot. From <b>base</b> the team reads the opponent's set and moves into a defense:</p><ul class="moves"><li><b>Perimeter</b>: back row stays deep on the edges, the off-blocker takes tips. Good against hard hitters.</li><li><b>Rotational</b>: the back row rotates toward the line and the line-side back player comes up for tips. Good against tippy teams.</li></ul><p>Switch the attack side and system to compare them.</p>`},
+  {t:'9 · Libero, back row and coverage', set:{phase:'coverage',sz:4,cover:'right'},
+   h:`<p><b>Libero:</b> back row only. Can't attack a ball that is completely above the net, can't block, and can't set with fingers in front of the 3 m line for a teammate to attack above the net. Libero replacements don't count as subs. The libero usually replaces the back-row MB.</p><p><b>Back-row players</b> may attack above the net only if they take off from behind the 3 m line.</p><p><b>Coverage:</b> when your hitter swings, the rest form a cup around them for blocked balls. This example shows S4, where the OPP attacks from the back row.</p>`}
+];
+function applyLesson(i){
+  st.lesson=i; const L=LESSONS[i]; clearChallenge();
+  Object.assign(st,L.set);
+  document.getElementById('tgZones').checked=st.zones;
+  render();
+}
+function lessonsHTML(){
+  const L=LESSONS[st.lesson];
+  return `<h3>${L.t}</h3>${L.h}<div class="lessonnav"><button class="btn" id="lPrev" ${st.lesson===0?'disabled':''}>← Back</button><span class="score">${st.lesson+1} / ${LESSONS.length}</span><button class="btn primary" id="lNext">${st.lesson===LESSONS.length-1?'Start quiz →':'Next →'}</button></div>`;
+}
+
+/* quiz */
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+let score={c:0,n:0}; try{ score=JSON.parse(localStorage.getItem('vb51-score'))||score; }catch(e){}
+function saveScore(){ try{ localStorage.setItem('vb51-score',JSON.stringify(score)); }catch(e){} }
+let quiz=null;
+function frontRowStr(o,sz){ const zr=roleAt(o,sz); return [4,3,2].map(z=>lab(zr[z],z,'lineup')).join(' · '); }
+const NEIGH={1:'2 (in front) and 6 (left)',2:'1 (behind) and 3 (left)',3:'6 (behind), 4 (left) and 2 (right)',4:'5 (behind) and 3 (right)',5:'4 (in front) and 6 (right)',6:'3 (in front), 5 (left) and 1 (right)'};
+const QGEN=[
+  ()=>{ const o=st.order, sz=rnd(PLAY), a=frontRowStr(o,sz);
+    const opts=shuffle([a,...shuffle(PLAY.filter(z=>z!==sz)).slice(0,3).map(z=>frontRowStr(o,z))]);
+    return {q:`Order ${o}, rotation S${sz}: who is in the front row (zones 4 · 3 · 2)?`,opts,a,ex:`The setter is in zone ${sz}. Count clockwise through the serving order ${ORDERS[o].join(' → ')}.`}; },
+  ()=>{ const sz=rnd(PLAY), a=isFront(sz)?'2':'3';
+    return {q:`In S${sz}, how many front-row attackers does a 5-1 have?`,opts:['2','3'],a,ex:isFront(sz)?`The setter is front row in zone ${sz}, so only 2 hitters are front row. Use the back-row OPP or pipe.`:`The setter is back row in zone ${sz}, so all 3 front-row players can attack.`}; },
+  ()=>{ const sz=rnd(PLAY), a='S'+nextRot(sz);
+    return {q:`Your team is in S${sz} and wins a side-out. Which rotation is next?`,opts:shuffle(PLAY.filter(z=>z!==sz).map(z=>'S'+z)).slice(0,3).concat(a).filter((v,i,s)=>s.indexOf(v)===i).sort(),a,ex:`Rotating is clockwise, so the setter moves from zone ${sz} to zone ${nextRot(sz)}. The order goes 1 → 6 → 5 → 4 → 3 → 2.`}; },
+  ()=>{ const o=st.order, sz=rnd(PLAY), r=rnd(['OPP','OH1','OH2','MB1','MB2']), z=zoneMap(o,sz)[r], a='Zone '+z;
+    return {q:`Order ${o}, S${sz}: which zone does ${r} start in?`,opts:[1,2,3,4,5,6].map(x=>'Zone '+x),a,ex:`The OPP is always 3 zones from the setter. Count ${ORDERS[o].join(' → ')} clockwise from the setter's zone ${sz}.`}; },
+  ()=>{ const z=rnd([1,2,3,4,5,6]), a=NEIGH[z];
+    return {q:`At the serve, which zones does the player in zone ${z} have to stay in order with?`,opts:shuffle([a,...shuffle(Object.keys(NEIGH).filter(k=>+k!==z)).slice(0,3).map(k=>NEIGH[k])]),a,ex:`Only adjacent players count: front/back pairs (4-5, 3-6, 2-1) and side-by-side neighbours in the same row. Diagonals never count.`}; },
+  ()=>{ const o=st.order; let sz,r,zm; for(let k=0;k<50;k++){ sz=rnd(PLAY); zm=zoneMap(o,sz); r=rnd(ORDERS[o]); if(SLOT_ZONE[slotOf(r,zm[r])]!==zm[r]) break; }
+    const a=SLOT_NAME[slotOf(r,zm[r])], name=lab(r,zm[r],'base');
+    return {q:`Order ${o}, S${sz}: ${name} starts in zone ${zm[r]}. Where do they play after the serve?`,opts:shuffle([a,...shuffle(Object.values(SLOT_NAME).filter(x=>x!==a)).slice(0,3)]),a,ex:`Front row: OH left, MB middle, setter/OPP right. Back row: setter/OPP right back, OH middle back, libero left back.`}; },
+  ()=>{ // which pair is overlapped
+    const o=st.order;
+    for(let k=0;k<200;k++){
+      const sz=rnd(PLAY), P=JSON.parse(JSON.stringify(RECEIVE[o][sz])), pr=rnd([...FB_PAIRS.map(p=>['fb',...p]),...LR_PAIRS.map(p=>['lr',...p])]);
+      const [kind,a,b]=pr, i=kind==='fb'?1:0; const t=P[a][i]; P[a][i]=P[b][i]; P[b][i]=t-0.4;
+      const zr=roleAt(o,sz), nm=z=>`${lab(zr[z],z,'receive')} (zone ${z})`;
+      const v=checkOverlap(P,false,nm); if(v.length!==1) continue;
+      const ans=v[0].msg, distract=[];
+      for(const [f,bk] of FB_PAIRS) distract.push(`${nm(f)} must be closer to the net than ${nm(bk)}`);
+      for(const [l,rr] of LR_PAIRS) distract.push(`${nm(l)} must be further left than ${nm(rr)}`);
+      const opts=shuffle([ans,...shuffle(distract.filter(x=>x!==ans)).slice(0,3)]);
+      const pos={}; for(const z in P) pos[zr[z]]=P[z];
+      return {q:`Order ${o}, S${sz}, receiving. Which overlap is the referee going to call?`,img:miniSVG(o,sz,pos,null,P,'receive'),opts,a:ans,ex:`Check only the adjacent pairs: front/back (4-5, 3-6, 2-1) and side-by-side in each row.`};
+    }
+  }
+];
+function newQuiz(){ quiz=QGEN[Math.floor(Math.random()*QGEN.length)](); quiz.done=false; }
+function quizHTML(){
+  if(!quiz) newQuiz();
+  return `<p class="score">Score: ${score.c} / ${score.n} <button class="btn" id="qReset" style="padding:1px 6px;font-size:11px">reset</button></p>
+  <h3>${quiz.q}</h3>${quiz.img?`<div style="max-width:260px">${quiz.img}</div>`:''}
+  <div class="quizopts">${quiz.opts.map((o,i)=>`<button class="btn ${quiz.done?(o===quiz.a?'right':(o===quiz.pick?'wrong':'')):''}" data-q="${i}">${o}</button>`).join('')}</div>
+  ${quiz.done?`<div class="tip">${quiz.pick===quiz.a?'<b>Correct!</b> ':'<b>Not quite.</b> '}${quiz.ex}</div><button class="btn primary" id="qNext">Next question →</button>`:''}`;
+}
+
+/* fix-the-overlap challenge */
+function startChallenge(){
+  const o=st.order, sz=rnd(PLAY);
+  st.sz=sz; st.phase='receive';
+  for(let k=0;k<200;k++){
+    const P=JSON.parse(JSON.stringify(RECEIVE[o][sz]));
+    const n=1+Math.floor(Math.random()*2);
+    for(let j=0;j<n;j++){ const pr=rnd([...FB_PAIRS.map(p=>['fb',...p]),...LR_PAIRS.map(p=>['lr',...p])]); const [kind,a,b]=pr, i=kind==='fb'?1:0; const t=P[a][i]; P[a][i]=P[b][i]+(kind==='fb'?0.5:0.5); P[b][i]=t-0.5; }
+    for(const z in P){ P[z][0]=Math.min(8.7,Math.max(0.3,P[z][0])); P[z][1]=Math.min(8.7,Math.max(0.4,P[z][1])); }
+    if(checkOverlap(P).length===0) continue;
+    const pos=byRole(P,o,sz);
+    st.challenge={active:true,pos,start:JSON.parse(JSON.stringify(pos)),solved:false,sz};
+    render(); return;
+  }
+}
+function clearChallenge(){ st.challenge=null; }
+function checkChallenge(legal){
+  const c=st.challenge; if(!c||!c.active) return;
+  if(legal && !c.solved){ c.solved=true; score.c++; score.n++; saveScore(); renderPanel(); }
+}
+function challengeHTML(){
+  const c=st.challenge;
+  if(!c) return `<h3>Fix the overlap</h3><p>You get a receive formation with one or two players out of order. Drag players until every line is green. Hint: look for the red lines.</p><button class="btn primary" id="cStart">Start a challenge</button>`;
+  return `<h3>Fix the overlap · S${c.sz}</h3>${c.solved?`<div class="tip"><b>Solved!</b> Everyone is legal. You can compare with the recommended formation by pressing "Serve receive".</div><button class="btn primary" id="cStart">Next challenge →</button>`:
+  `<p>Drag players until every line is green. The red lines and the list under the court tell you which pairs are wrong.</p><p class="muted">"Reset positions" brings back the scrambled start.</p><button class="btn" id="cGive">Show the answer</button>`}`;
+}
+
+/* ============================== PANEL: FOLLOW ============================== */
+function followMatch(r){
+  const z=zoneMap()[r];
+  if(st.followRole==='L') return isLibero(r,z) || (typeOf(r)==='MB' && !isFront(z));
+  return r===st.followRole;
+}
+function miniSVG(o,sz,pos,hlRole,Pz,phase='receive'){
+  const zm=zoneMap(o,sz); let s=`<svg viewBox="-0.6 -0.6 10.2 10.2">
+  <rect x="0" y="0" width="9" height="9" fill="var(--court)" stroke="var(--court-line)" stroke-width="0.08"/>
+  <line x1="0" y1="3" x2="9" y2="3" stroke="var(--court-line)" stroke-width="0.06"/>
+  <line x1="-0.4" y1="0" x2="9.4" y2="0" stroke="var(--net)" stroke-width="0.16"/>`;
+  if(Pz){ const v=checkOverlap(Pz); const bad=new Set(v.map(x=>x.a+'-'+x.b));
+    for(const [a,b] of [...FB_PAIRS,...LR_PAIRS]){ const isB=bad.has(a+'-'+b); s+=`<line x1="${Pz[a][0]}" y1="${Pz[a][1]}" x2="${Pz[b][0]}" y2="${Pz[b][1]}" stroke="${isB?'var(--bad)':'var(--ok)'}" stroke-width="${isB?0.1:0.05}" opacity="${isB?1:.5}"/>`; } }
+  for(const r in pos){ const [x,y]=pos[r], z=zm[r], hl=hlRole&&hlRole(r,z);
+    s+=`<g transform="translate(${x},${y})" opacity="${hlRole&&!hl?0.35:1}"><circle r="0.8" fill="${colorOf(r,z,phase)}" stroke="${hl?'var(--accent)':'#fff'}" stroke-width="${hl?0.22:0.1}" ${isFront(z)?'':'stroke-dasharray=".2 .12"'}/><text text-anchor="middle" y="0.2" font-size="${lab(r,z,phase).length>2?0.5:0.6}" font-weight="700" fill="#fff">${lab(r,z,phase)}</text></g>`; }
+  return s+'</svg>';
+}
+function followHTML(){
+  const roles=['S','OPP','OH1','OH2','MB1','MB2','L'];
+  let h=`<h3>Follow a player through all 6 rotations</h3><div class="sub">${roles.map(r=>`<button class="btn ${st.followRole===r?'on':''}" data-fr="${r}">${r}</button>`).join('')}</div>
+  <p class="muted">Serve-receive positions in playing order, order ${st.order}. Click a court to open it.</p><div class="grid6">`;
+  for(const sz of PLAY){
+    const zm=zoneMap(st.order,sz), zr=roleAt(st.order,sz), pos=byRole(RECEIVE[st.order][sz],st.order,sz);
+    const match=(r,z)=> st.followRole==='L' ? (typeOf(r)==='MB'&&!isFront(z)) : r===st.followRole;
+    const who=Object.keys(zm).find(r=>match(r,zm[r]));
+    let job='';
+    if(st.followRole==='L' && !who){ job='—'; }
+    else { const z=zm[who], t=typeOf(who), passer=t==='OH'||(t==='MB'&&!isFront(z)&&st.libero);
+      job=`zone ${z} · ${isFront(z)?'front':'back'} · ${who==='S'?'releases to set':passer?'passes':'hides'} → ${SLOT_NAME[slotOf(who,z)].replace(/ \(.*/,'')}`; }
+    h+=`<div class="mini" data-goto="${sz}">${miniSVG(st.order,sz,pos,match)}<div class="cap"><b>S${sz}</b> · ${job}</div></div>`;
+  }
+  return h+'</div>';
+}
+
+/* ============================== PANEL: RULES ============================== */
+const RULES=`<h3>Rules reference</h3>
+<details open><summary>Overlap (positional) rule</summary><p>It is checked only at the moment of the serve, for <b>both</b> teams. Each front-row player must be closer to the net than the back-row player directly behind them (4/5, 3/6, 2/1). In each row, the left player must be further left than the middle player, and the middle player further left than the right player. Diagonal players aren't compared. The server is exempt.</p><p class="muted">Officially this is judged by the <b>feet on the floor</b>: "at least part of one foot" closer to the net or sideline than the other player's feet. This tool compares the centres of the circles, which is a little stricter.</p></details>
+<details><summary>Positional fault vs rotational fault</summary><p><b>Positional fault</b>: players are out of order relative to their neighbours at the serve. <b>Rotational fault</b>: the wrong player serves. Either one gives the point to the other team. A rotational fault also means the scorer corrects the order.</p></details>
+<details><summary>Back-row players</summary><p>A back-row player can't block and can't attack a ball that is completely above the net unless they take off from behind the 3 m line (a back-row attack such as the pipe or a D ball). Landing in front of the line after the jump is fine.</p></details>
+<details><summary>The setter in the back row</summary><p>A back-row setter can't dump or attack a ball that is completely above the net from in front of the 3 m line, and can't block. "Penetrating" means running from the back row to the target. That is legal, it just takes time, which is why the setter hides as close to the target as the overlap rule allows.</p></details>
+<details><summary>Libero</summary><p>Back row only, and usually wears a different colour. Can't attack a ball that is completely above the net, block, or attempt a block. If the libero sets with fingers <b>in front of</b> the 3 m line, that ball can't be attacked above the net. Libero replacements are unlimited and don't count as substitutions (there must be one rally in between). Serving: not allowed under FIVB rules; USAV, NCAA and NFHS allow it in one rotation.</p></details>
+<details><summary>5-1 vs 6-2 vs 4-2</summary><p><b>5-1</b>: one setter in all six rotations. You get consistent sets, and half the time there are 3 front-row attackers. <b>6-2</b>: two setters who set only from the back row, so there are always 3 front-row hitters, but you need two setters. <b>4-2</b>: two setters who set from the front row, so there are only 2 front-row hitters. It is simple, so it is common for beginners.</p></details>
+<details><summary>Rotation numbering</summary><p>This tool names rotations by the setter's zone (S1–S6). Many coaches instead number "rotation 1–6" in playing order starting with the setter in zone 1, so 1 = S1, 2 = S6, 3 = S5, 4 = S4, 5 = S3, 6 = S2. Check which one your team uses.</p></details>`;
+
+/* ============================== PANEL ROUTER ============================== */
+function renderPanel(){
+  const p=document.getElementById('panel'); let h='';
+  if(st.tab==='explain') h=explainHTML();
+  else if(st.tab==='learn'){
+    h=`<div class="sub">${[['lessons','Lessons'],['quiz','Quiz'],['fix','Fix the overlap']].map(([k,n])=>`<button class="btn ${st.learnMode===k?'on':''}" data-lm="${k}">${n}</button>`).join('')}</div>`;
+    h+= st.learnMode==='lessons'?lessonsHTML(): st.learnMode==='quiz'?quizHTML(): challengeHTML();
+  }
+  else if(st.tab==='follow') h=followHTML();
+  else h=RULES;
+  p.innerHTML=h;
+  p.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{ st.learnMode=b.dataset.lm; if(st.learnMode==='lessons') applyLesson(st.lesson); else renderPanel(); });
+  const q=s=>p.querySelector(s);
+  if(q('#lPrev')) q('#lPrev').onclick=()=>applyLesson(st.lesson-1);
+  if(q('#lNext')) q('#lNext').onclick=()=>{ if(st.lesson<LESSONS.length-1) applyLesson(st.lesson+1); else { st.learnMode='quiz'; renderPanel(); } };
+  p.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ if(quiz.done) return; quiz.pick=quiz.opts[+b.dataset.q]; quiz.done=true; score.n++; if(quiz.pick===quiz.a) score.c++; saveScore(); renderPanel(); });
+  if(q('#qNext')) q('#qNext').onclick=()=>{ newQuiz(); renderPanel(); };
+  if(q('#qReset')) q('#qReset').onclick=()=>{ score={c:0,n:0}; saveScore(); renderPanel(); };
+  if(q('#cStart')) q('#cStart').onclick=()=>startChallenge();
+  if(q('#cGive')) q('#cGive').onclick=()=>{ st.challenge.active=false; st.challenge.solved=true; score.n++; saveScore(); const c=st.challenge; render(); st.challenge=c; renderPanel(); };
+  p.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{ st.followRole=b.dataset.fr; renderPanel(); drawDynamic(); });
+  p.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{ st.sz=+b.dataset.goto; st.phase='receive'; clearChallenge(); render(); });
+}
+
+/* ============================== SELF TEST ============================== */
+window.__selfTest=function(){
+  const errs=[]; const saveL=st.lSpot;
+  for(const o of ['A','B']) for(const sz of PLAY){
+    const zm=zoneMap(o,sz), zr=roleAt(o,sz);
+    if(zm.S!==sz) errs.push(`${o}S${sz}: setter not in zone ${sz}`);
+    const opp=(a,b)=>((zm[a]-zm[b]+6)%6)===3;
+    if(!opp('S','OPP')||!opp('OH1','OH2')||!opp('MB1','MB2')) errs.push(`${o}S${sz}: partners not opposite`);
+    if([zm.MB1,zm.MB2].filter(z=>!isFront(z)).length!==1) errs.push(`${o}S${sz}: not exactly one back-row MB`);
+    const R=RECEIVE[o][sz]; if(Object.keys(R).length!==6) errs.push(`${o}S${sz}: receive missing zones`);
+    const vr=checkOverlap(R); if(vr.length) errs.push(`${o}S${sz} receive: ${vr.map(x=>x.msg).join('; ')}`);
+    for(const z in R){ const r=zr[z], t=typeOf(r), passer=t==='OH'||(t==='MB'&&!isFront(+z)); if(passer && R[z][1]<4.5) errs.push(`${o}S${sz}: passer ${r} too shallow`); }
+    for(const ls of ['BL','BM']){ st.lSpot=ls; const vs=checkOverlap(servingFormation(o,sz),true); if(vs.length) errs.push(`${o}S${sz} serving(${ls}): ${vs.map(x=>x.msg).join('; ')}`); }
+    st.lSpot=saveL;
+    const slots=new Set(Object.keys(zm).map(r=>slotOf(r,zm[r]))); if(slots.size!==6) errs.push(`${o}S${sz}: slots collide`);
+  }
+  const bad={1:[1,1],2:[7.5,1.4],3:[4.5,1.4],4:[1.5,1.4],5:[1.5,6.6],6:[4.5,6.6]};
+  if(checkOverlap(bad).length===0) errs.push('illegal sample not flagged');
+  for(let i=0;i<200;i++){ const g=QGEN[i%QGEN.length](); if(!g||!g.opts.includes(g.a)||new Set(g.opts).size!==g.opts.length) { errs.push('quiz gen '+(i%QGEN.length)+' bad'); break; } }
+  return errs.length?errs:'ALL PASS';
+};
+
+initSvg(); render(false);
+</script>
+</body>
+</html>
